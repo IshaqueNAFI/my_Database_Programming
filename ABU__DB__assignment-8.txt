@@ -1,0 +1,182 @@
+MariaDB [aisraildb]> desc cust;
++-----------+--------------+------+-----+---------+-------+
+| Field     | Type         | Null | Key | Default | Extra |
++-----------+--------------+------+-----+---------+-------+
+| cust_id   | varchar(5)   | NO   |     | NULL    |       |
+| stock_id  | decimal(5,0) | NO   |     | NULL    |       |
+| media_id  | decimal(1,0) | NO   |     | NULL    |       |
+| fname     | varchar(10)  | NO   |     | NULL    |       |
+| lname     | varchar(10)  | NO   |     | NULL    |       |
+| dob       | date         | NO   |     | NULL    |       |
+| dt_rent   | date         | YES  |     | NULL    |       |
+| days_rent | decimal(1,0) | NO   |     | NULL    |       |
+| dt_rt     | date         | YES  |     | NULL    |       |
++-----------+--------------+------+-----+---------+-------+
+9 rows in set (0.001 sec)
+
+MariaDB [aisraildb]> desc stock;
++----------+---------------+------+-----+---------+-------+
+| Field    | Type          | Null | Key | Default | Extra |
++----------+---------------+------+-----+---------+-------+
+| stock_id | decimal(10,0) | NO   |     | NULL    |       |
+| title    | varchar(80)   | NO   |     | NULL    |       |
+| amount   | decimal(10,0) | NO   |     | NULL    |       |
++----------+---------------+------+-----+---------+-------+
+3 rows in set (0.001 sec)
+
+MariaDB [aisraildb]> desc media;
++-------------+---------------+------+-----+---------+-------+
+| Field       | Type          | Null | Key | Default | Extra |
++-------------+---------------+------+-----+---------+-------+
+| media_id    | decimal(10,0) | NO   |     | NULL    |       |
+| description | varchar(5)    | NO   |     | NULL    |       |
++-------------+---------------+------+-----+---------+-------+
+2 rows in set (0.001 sec)
+
+MariaDB [aisraildb]> /* For the STOCK table, the primary key is stock_id, because every movie has its own unique ID. It doesn’t need a foreign key.
+   /*>
+   /*> For the MEDIA table, the primary key is media_id, because every media type (DVD or VIDEO) has a unique ID. It doesn’t need a foreign key either.
+   /*>
+   /*> For the CUST table, cust_id can’t be the primary key on its own, because customer 11122 (TULL) appears twice, once for each movie he rented. A compound primary key of (cust_id, stock_id) works instead, since each combination of customer and movie is unique.*/
+MariaDB [aisraildb]> alter table stock add primary key (stock_id);
+Query OK, 0 rows affected (0.031 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+MariaDB [aisraildb]> alter table media add primary key (media_id);
+Query OK, 0 rows affected (0.014 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+MariaDB [aisraildb]> alter table cust add primary key (cust_id, stock_id);
+Query OK, 0 rows affected (0.018 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+MariaDB [aisraildb]> desc stock;
++----------+---------------+------+-----+---------+-------+
+| Field    | Type          | Null | Key | Default | Extra |
++----------+---------------+------+-----+---------+-------+
+| stock_id | decimal(10,0) | NO   | PRI | NULL    |       |
+| title    | varchar(80)   | NO   |     | NULL    |       |
+| amount   | decimal(10,0) | NO   |     | NULL    |       |
++----------+---------------+------+-----+---------+-------+
+3 rows in set (0.001 sec)
+
+MariaDB [aisraildb]> desc media;
++-------------+---------------+------+-----+---------+-------+
+| Field       | Type          | Null | Key | Default | Extra |
++-------------+---------------+------+-----+---------+-------+
+| media_id    | decimal(10,0) | NO   | PRI | NULL    |       |
+| description | varchar(5)    | NO   |     | NULL    |       |
++-------------+---------------+------+-----+---------+-------+
+2 rows in set (0.001 sec)
+
+MariaDB [aisraildb]> desc cust;
++-----------+--------------+------+-----+---------+-------+
+| Field     | Type         | Null | Key | Default | Extra |
++-----------+--------------+------+-----+---------+-------+
+| cust_id   | varchar(5)   | NO   | PRI | NULL    |       |
+| stock_id  | decimal(5,0) | NO   | PRI | NULL    |       |
+| media_id  | decimal(1,0) | NO   |     | NULL    |       |
+| fname     | varchar(10)  | NO   |     | NULL    |       |
+| lname     | varchar(10)  | NO   |     | NULL    |       |
+| dob       | date         | NO   |     | NULL    |       |
+| dt_rent   | date         | YES  |     | NULL    |       |
+| days_rent | decimal(1,0) | NO   |     | NULL    |       |
+| dt_rt     | date         | YES  |     | NULL    |       |
++-----------+--------------+------+-----+---------+-------+
+9 rows in set (0.001 sec)
+
+MariaDB [aisraildb]> alter table cust modify stock_id numeric(10) not null;
+Query OK, 5 rows affected (0.016 sec)
+Records: 5  Duplicates: 0  Warnings: 0
+
+MariaDB [aisraildb]> alter table cust
+    -> add constraint fk_cust_stock
+    -> foreign key (stock_id) references stock(stock_id);
+Query OK, 5 rows affected (0.020 sec)
+Records: 5  Duplicates: 0  Warnings: 0
+
+MariaDB [aisraildb]> desc cust;
++-----------+---------------+------+-----+---------+-------+
+| Field     | Type          | Null | Key | Default | Extra |
++-----------+---------------+------+-----+---------+-------+
+| cust_id   | varchar(5)    | NO   | PRI | NULL    |       |
+| stock_id  | decimal(10,0) | NO   | PRI | NULL    |       |
+| media_id  | decimal(1,0)  | NO   |     | NULL    |       |
+| fname     | varchar(10)   | NO   |     | NULL    |       |
+| lname     | varchar(10)   | NO   |     | NULL    |       |
+| dob       | date          | NO   |     | NULL    |       |
+| dt_rent   | date          | YES  |     | NULL    |       |
+| days_rent | decimal(1,0)  | NO   |     | NULL    |       |
+| dt_rt     | date          | YES  |     | NULL    |       |
++-----------+---------------+------+-----+---------+-------+
+9 rows in set (0.006 sec)
+
+MariaDB [aisraildb]> create table sex_codes
+    -> (sex char(1) not null,
+    -> constraint chk_sex check (sex in ('M','F')));
+Query OK, 0 rows affected (0.012 sec)
+
+MariaDB [aisraildb]> insert into sex_codes values ('M');
+Query OK, 1 row affected (0.002 sec)
+
+MariaDB [aisraildb]> insert into sex_codes values ('F');
+Query OK, 1 row affected (0.001 sec)
+
+MariaDB [aisraildb]> insert into sex_codes values ('X');
+ERROR 4025 (23000): CONSTRAINT `chk_sex` failed for `aisraildb`.`sex_codes`
+MariaDB [aisraildb]> select * from sex_codes;
++-----+
+| sex |
++-----+
+| M   |
+| F   |
++-----+
+2 rows in set (0.000 sec)
+
+MariaDB [aisraildb]> /* Older versions of MySQL accepted CHECK constraints but ignored them, so invalid data could still be inserted without any error. To overcome this, we can upgrade to MySQL 8.0.16 or later, or use MariaDB, which enforces them. On older versions, we can use an ENUM column, a lookup table with a foreign key, or a trigger to block invalid values. */
+MariaDB [aisraildb]> desc room;
++-----------------+--------------+------+-----+---------+-------+
+| Field           | Type         | Null | Key | Default | Extra |
++-----------------+--------------+------+-----+---------+-------+
+| room_id         | decimal(4,0) | NO   |     | NULL    |       |
+| room_type       | varchar(20)  | NO   |     | NULL    |       |
+| price_per_night | decimal(6,2) | NO   |     | NULL    |       |
+| max_guests      | decimal(2,0) | NO   |     | NULL    |       |
+| floor_num       | decimal(2,0) | NO   |     | NULL    |       |
+| last_cleaned    | date         | NO   |     | NULL    |       |
++-----------------+--------------+------+-----+---------+-------+
+6 rows in set (0.001 sec)
+
+MariaDB [aisraildb]> alter table room add primary key (room_id);
+Query OK, 0 rows affected (0.014 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+MariaDB [aisraildb]> alter table room
+    -> add constraint chk_room_price check (price_per_night > 0),
+    -> add constraint chk_guests check (max_guests between 1 and 10),
+    -> add constraint chk_floor check (floor_num >= 1),
+    -> add constraint chk_room_type check (room_type in ('SINGLE','DOUBLE','FAMILY SUITE','DELUXE KING','PENTHOUSE'));
+Query OK, 5 rows affected (0.019 sec)
+Records: 5  Duplicates: 0  Warnings: 0
+
+MariaDB [aisraildb]> desc room;
++-----------------+--------------+------+-----+---------+-------+
+| Field           | Type         | Null | Key | Default | Extra |
++-----------------+--------------+------+-----+---------+-------+
+| room_id         | decimal(4,0) | NO   | PRI | NULL    |       |
+| room_type       | varchar(20)  | NO   |     | NULL    |       |
+| price_per_night | decimal(6,2) | NO   |     | NULL    |       |
+| max_guests      | decimal(2,0) | NO   |     | NULL    |       |
+| floor_num       | decimal(2,0) | NO   |     | NULL    |       |
+| last_cleaned    | date         | NO   |     | NULL    |       |
++-----------------+--------------+------+-----+---------+-------+
+6 rows in set (0.002 sec)
+
+MariaDB [aisraildb]> /* Primary key: room_id uniquely identifies each room, since no two rooms share a room number.
+   /*> Not null: All columns were already NOT NULL, which is correct, because every room needs a type, price, capacity, floor and cleaning date.
+   /*> Unique: No extra UNIQUE constraint is needed. The primary key already makes room_id unique, and other values like room type and price are allowed to repeat.
+   /*> Check: These keep the data realistic: prices must be above zero, rooms hold 1 to 10 guests, floors start at 1, and room types must be valid hotel room types.
+   /*> Foreign key: None is needed, because ROOM doesn’t depend on any other table. A future BOOKING table would reference ROOM instead.
+   /*> */
+MariaDB [aisraildb]>
+
